@@ -75,6 +75,21 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 dialog h3{margin:0 0 .4em;font-size:1.15rem}
 dialog p{margin:0 0 1em;color:#d9d4c6;font-size:.95rem}
 dialog .actions{justify-content:flex-end}
+/* Why 지식 영상 */
+.why{border-top:1px solid var(--line);padding:28px 0 36px}
+.why[hidden]{display:none}
+.why-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.why-head h2{margin:2px 0 4px;font-size:1.35rem}
+.why-head .actions{margin:0;padding:0}
+.videos{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.video{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.video button{all:unset;display:block;width:100%;cursor:pointer;position:relative;aspect-ratio:16/9;background:#0c0d0d}
+.video button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.video img{width:100%;height:100%;object-fit:cover;display:block}
+.video button::after{content:"";position:absolute;left:50%;top:50%;width:54px;height:38px;margin:-19px 0 0 -27px;border-radius:10px;background:rgba(10,12,12,.8) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23f1ece0' d='M8 5v14l11-7z'/%3E%3C/svg%3E") center/22px no-repeat}
+.video iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
+.video p{margin:0;padding:10px 12px 12px;font-size:.92rem;line-height:1.45}
+.video small{display:block;color:var(--muted);font-size:.78rem;margin-bottom:2px}
 footer{border-top:1px solid var(--line);padding:20px 0 40px;color:var(--muted);font-size:.85rem}
 footer a{color:var(--muted)}
 @media (max-width:520px){header.top nav a{margin-left:10px}.grid{grid-template-columns:1fr}}
@@ -103,6 +118,7 @@ footer a{color:var(--muted)}
   <button type="button" data-filter="interactive" aria-pressed="false">인터랙티브</button>
   <button type="button" data-filter="webtoon" aria-pressed="false">웹툰</button>
   <button type="button" data-filter="video" aria-pressed="false">영상 시리즈</button>
+  <button type="button" data-filter="why" aria-pressed="false">Why 지식 영상</button>
 </div>
 
 <main class="grid" id="works">
@@ -172,6 +188,15 @@ footer a{color:var(--muted)}
     </div>
   </article>
 </main>
+
+<section class="why" id="why" data-kind="why" aria-labelledby="why-title">
+  <div class="why-head">
+    <div><p class="genre">지식 채널</p><h2 id="why-title">Why · 익숙한 것의 숨은 이유</h2><p class="logline">하늘은 왜 파랄까, 양파는 왜 눈물이 날까. 매주 하나씩 궁금증을 풀어 드립니다.</p></div>
+    <div class="actions"><a class="btn ghost" href="https://www.youtube.com/@pbk0123/videos" rel="noopener">전체 영상</a><a class="btn ghost" href="https://www.youtube.com/@pbk0123/shorts" rel="noopener">쇼츠</a></div>
+  </div>
+  <!-- 최신 롱폼 6편. 새 영상이 올라오면 이 목록만 바꾼다(id, 제목, 언어). -->
+  <ul class="videos" id="videos"></ul>
+</section>
 </div>
 
 <dialog id="adult" aria-labelledby="adult-title">
@@ -183,9 +208,29 @@ footer a{color:var(--muted)}
 <footer><div class="wrap">© BK_CORP · <a href="/hojeoge-season-1/about.html">작품 소개</a> · <a href="/hojeoge-season-1/privacy.html">개인정보처리방침</a></div></footer>
 
 <script>
+// Why 채널 최신 롱폼. 눌렀을 때만 유튜브 플레이어를 불러온다.
+const WHY=[
+  ['7j77exnF72A','Why Do Onions Make You Cry?','EP12 · 영어'],
+  ['m-uDczWDLuQ',"Why Do Guests Smell Our Home When We Can't?",'EP11 · 영어'],
+  ['56L3l1H5xt8','Why Is the Sky Blue?','EP10 · 영어'],
+  ['JwmqcHzVAsY','딸꾹질은 왜 날까? 몸속 반사의 비밀','EP9 · 한국어'],
+  ['YP6ztkm6Me4','Why Do We Get Hiccups?','EP9 · 영어'],
+  ['2nugGxB4lSs','고양이 눈은 왜 어둠 속에서 빛날까?','EP8 · 한국어']
+];
+const vbox=document.getElementById('videos');
+for(const [id,title,meta] of WHY){
+  const li=document.createElement('li');li.className='video';
+  const b=document.createElement('button');b.type='button';b.setAttribute('aria-label',title+' 재생');
+  const img=document.createElement('img');img.src='https://i.ytimg.com/vi/'+id+'/hqdefault.jpg';img.alt='';img.loading='lazy';img.width=480;img.height=270;
+  b.append(img);
+  b.addEventListener('click',()=>{const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+id+'?autoplay=1&rel=0';f.title=title;f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;b.replaceWith(f);});
+  const p=document.createElement('p'),sm=document.createElement('small');sm.textContent=meta;p.append(sm,title);
+  li.append(b,p);vbox.append(li);
+}
+
 // 종류 고르기
 const buttons=[...document.querySelectorAll('.filters button')];
-const cards=[...document.querySelectorAll('.card')];
+const cards=[...document.querySelectorAll('.card,.why')];
 function show(kind){
   buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.filter===kind)));
   cards.forEach(c=>{c.hidden=kind!=='all'&&c.dataset.kind!==kind;});
