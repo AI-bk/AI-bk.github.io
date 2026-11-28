@@ -60,6 +60,17 @@ const SERIES={
   mawang:{name:'마왕님의 묘생',desc:'마계 서열 1위 대마왕이 눈을 떠 보니 작고 하얀 고양이가 되어 있었다. 인간을 지배하러 왔는데, 어쩐지 집사의 손길이 기분 좋다.',eps:10,cuts:8},
   mong:{name:'평점1점 몽이',desc:'모두가 5점짜리 미소를 짓는 평점 사회. 오늘 몽이의 평점은 1.2점이다.',eps:10,cuts:8}
 };
+// 메인과 같은 언어 설정(hojeoge-lang). 만화 그림 속 글자는 한국어 그대로다.
+const EN=(()=>{try{return localStorage.getItem('hojeoge-lang')==='en';}catch(e){return false;}})();
+if(EN){
+  SERIES.mawang.name="The Demon King's Cat Life";SERIES.mawang.desc="The No. 1 demon king of the underworld wakes up as a small white kitten. He came to rule humankind, yet his human's touch feels strangely nice.";
+  SERIES.mong.name='Mongi, Rated One Star';SERIES.mong.desc='In a society where everyone wears a five-star smile, Mongi’s rating today is 1.2.';
+  document.documentElement.lang='en';
+}
+const L=EN?{works:'← Works',list:'List',first:'Start from episode 1',resume:n=>'Continue from episode '+n,ep:n=>'Episode '+n,fin:' · Final',seen:'Read',all:n=>' · '+n+' episodes, complete · Korean text',prev:'← Previous',next:'Next →',end:'Complete · Back to list',cut:(n,c)=>'episode '+n+', panel '+c}
+  :{works:'← 작품',list:'목록',first:'1화부터 보기',resume:n=>n+'화 이어 보기',ep:n=>n+'화',fin:' · 완결',seen:'봤어요',all:n=>' · 전 '+n+'화 완결',prev:'← 이전 화',next:'다음 화 →',end:'완결 · 목록으로',cut:(n,c)=>n+'화 '+c+'번째 컷'};
+document.querySelector('.bar a').textContent=L.works;document.getElementById('listlink').textContent=L.list;
+document.getElementById('first').textContent=L.first;document.getElementById('prev').textContent=L.prev;document.getElementById('toList').textContent=L.list;document.getElementById('next').textContent=L.next;
 const q=new URLSearchParams(location.search),id=q.get('s'),s=SERIES[id];
 const ep=Math.max(0,Math.min(s?s.eps:0,parseInt(q.get('ep'),10)||0));
 const pad=n=>String(n).padStart(2,'0');
@@ -70,32 +81,32 @@ const read=()=>{try{return JSON.parse(localStorage.getItem(key))||{};}catch(e){r
 const save=v=>{try{localStorage.setItem(key,JSON.stringify(v));}catch(e){}};
 if(!s){location.replace('/');}
 else if(!ep){
-  document.title=s.name+' · 웹툰 · BK_CORP';
+  document.title=s.name+(EN?' · Webtoon':' · 웹툰')+' · BK_CORP';
   document.getElementById('title').textContent=s.name;
   document.getElementById('name').textContent=s.name;
-  document.getElementById('desc').textContent=s.desc+' · 전 '+s.eps+'화 완결';
+  document.getElementById('desc').textContent=s.desc+L.all(s.eps);
   const cover=document.getElementById('cover');cover.src=src(1,1);cover.alt=s.name+' 1화 첫 컷';
   document.getElementById('first').href=url(1);
   const st=read();
-  if(st.last){const r=document.getElementById('resume');r.hidden=false;r.href=url(st.last);r.textContent=st.last+'화 이어 보기';}
+  if(st.last){const r=document.getElementById('resume');r.hidden=false;r.href=url(st.last);r.textContent=L.resume(st.last);}
   const ol=document.getElementById('eps');
   for(let n=1;n<=s.eps;n++){
     const li=document.createElement('li'),a=document.createElement('a'),img=document.createElement('img'),t=document.createElement('span'),sm=document.createElement('small');
     a.href=url(n);img.src=src(n,1);img.alt='';img.loading='lazy';img.width=64;img.height=64;
-    t.textContent=n+'화'+(n===s.eps?' · 완결':'');
-    const seen=(st.seen||[]).includes(n);sm.textContent=seen?'봤어요':'';if(seen)a.className='read';
+    t.textContent=L.ep(n)+(n===s.eps?L.fin:'');
+    const seen=(st.seen||[]).includes(n);sm.textContent=seen?L.seen:'';if(seen)a.className='read';
     a.append(img,t,sm);li.append(a);ol.append(li);
   }
   document.getElementById('list').hidden=false;
 }else{
-  document.title=s.name+' '+ep+'화 · BK_CORP';
-  document.getElementById('title').textContent=s.name+' · '+ep+'화';
+  document.title=s.name+' · '+L.ep(ep)+' · BK_CORP';
+  document.getElementById('title').textContent=s.name+' · '+L.ep(ep);
   const ll=document.getElementById('listlink');ll.hidden=false;ll.href=url(0);
   const box=document.getElementById('cuts');
-  for(let c=1;c<=s.cuts;c++){const img=document.createElement('img');img.src=src(ep,c);img.alt=s.name+' '+ep+'화 '+c+'번째 컷';img.width=900;img.height=900;if(c>2)img.loading='lazy';box.append(img);}
+  for(let c=1;c<=s.cuts;c++){const img=document.createElement('img');img.src=src(ep,c);img.alt=s.name+' '+L.cut(ep,c);img.width=900;img.height=900;if(c>2)img.loading='lazy';box.append(img);}
   const prev=document.getElementById('prev'),next=document.getElementById('next');
   if(ep>1)prev.href=url(ep-1);else{prev.setAttribute('aria-disabled','true');prev.removeAttribute('href');}
-  if(ep<s.eps)next.href=url(ep+1);else{next.textContent='완결 · 목록으로';next.href=url(0);}
+  if(ep<s.eps)next.href=url(ep+1);else{next.textContent=L.end;next.href=url(0);}
   document.getElementById('toList').href=url(0);
   const st=read();st.last=ep;st.seen=[...new Set([...(st.seen||[]),ep])];save(st);
   document.getElementById('view').hidden=false;

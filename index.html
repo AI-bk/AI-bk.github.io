@@ -31,6 +31,9 @@ header.top{display:flex;align-items:center;justify-content:space-between;gap:12p
 .brand span{color:var(--accent)}
 header.top nav a{color:var(--muted);text-decoration:none;font-size:.92rem;margin-left:14px}
 header.top nav a:hover{color:var(--ink)}
+.lang{font:600 .8rem/1 "Apple SD Gothic Neo","Malgun Gothic",sans-serif;margin-left:14px;padding:6px 9px;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink);cursor:pointer}
+.lang:hover{border-color:var(--accent)}
+.lang:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .intro{padding:28px 0 8px}
 .intro h1{font-size:clamp(1.6rem,4.6vw,2.5rem);line-height:1.25;margin:0 0 .35em}
 .intro p{color:var(--muted);margin:0;max-width:38em}
@@ -100,7 +103,7 @@ footer a{color:var(--muted)}
 <div class="wrap">
 <header class="top">
   <a class="brand" href="./">BK<span>_</span>CORP</a>
-  <nav aria-label="사이트"><a href="#works">작품</a><a href="https://www.youtube.com/@pbk0123" rel="noopener">유튜브</a><a href="/hojeoge-season-1/privacy.html">개인정보처리방침</a></nav>
+  <nav aria-label="사이트"><a href="#works">작품</a><a href="https://www.youtube.com/@pbk0123" rel="noopener">유튜브</a><a href="/hojeoge-season-1/privacy.html">개인정보처리방침</a><button type="button" class="lang" id="lang" aria-label="Switch to English">EN</button></nav>
 </header>
 
 <section class="intro">
@@ -191,7 +194,7 @@ footer a{color:var(--muted)}
 
 <section class="why" id="why" data-kind="why" aria-labelledby="why-title">
   <div class="why-head">
-    <div><p class="genre">지식 채널</p><h2 id="why-title">Why · 익숙한 것의 숨은 이유</h2><p class="logline">하늘은 왜 파랄까, 양파는 왜 눈물이 날까. 매주 하나씩 궁금증을 풀어 드립니다.</p></div>
+    <div><p class="genre">지식 채널</p><h2 id="why-title">Why · 익숙한 것의 숨은 이유</h2><p class="logline">하늘은 왜 파랄까, 양파는 왜 눈물이 날까. 늘 보던 것에 숨은 이유를 하나씩 풀어 드립니다.</p></div>
     <div class="actions"><a class="btn ghost" href="https://www.youtube.com/@pbk0123/videos" rel="noopener">전체 영상</a><a class="btn ghost" href="https://www.youtube.com/@pbk0123/shorts" rel="noopener">쇼츠</a></div>
   </div>
   <!-- 최신 롱폼 6편. 새 영상이 올라오면 이 목록만 바꾼다(id, 제목, 언어). -->
@@ -263,6 +266,70 @@ document.querySelectorAll('[data-adult]').forEach(b=>b.addEventListener('click',
 }));
 dlg.querySelector('[value="no"]').addEventListener('click',()=>dlg.close());
 dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close();});
+
+// ── 한/EN: 《호적에 없는 봄》과 같은 열쇠(hojeoge-lang)를 써서, 여기서 고른 언어가 작품 안까지 이어진다 ──
+const LANG=(()=>{try{const s=localStorage.getItem('hojeoge-lang');if(s==='ko'||s==='en')return s;}catch(e){}return /^ko/i.test(navigator.language||'ko')?'ko':'en';})();
+const EN={
+  '작품':'Works','유튜브':'YouTube','개인정보처리방침':'Privacy Policy','사이트':'Site','작품 종류':'Kinds of work',
+  '어떤 이야기를 시작할까요?':'Which story will you start?',
+  '직접 고르며 읽는 인터랙티브 만화, 가볍게 넘겨 보는 웹툰, 회차로 이어지는 영상 시리즈가 있습니다. 작품을 눌러 바로 시작하세요.':'Interactive comics where you make the choices, webtoons to flip through, and video series told in episodes. Pick one and start right away.',
+  '읽던 곳이 남아 있어요':'Your place is saved','이어 읽기':'Continue reading',
+  '전체':'All','인터랙티브':'Interactive','웹툰':'Webtoon','영상 시리즈':'Video series','Why 지식 영상':'Why · Explainers',
+  '호적에 없는 봄':'Spring Without a Name','시즌 1~4 완결':'Seasons 1–4 complete','조선 후기 사극':'Late Joseon drama','선택형 만화':'Choice-driven comic',
+  '큰물 뒤 호적에서 지워진 이서가, 죽었다고 기록된 아이를 만난다. 누구를 믿고 어떤 기록을 내밀지 고를 때마다 신분과 결말이 바뀐다.':'After the flood, Iseo is erased from the family register and meets a child the records say is dead. Every time you choose whom to trust and which record to show, her rank and the ending change.',
+  '지금 플레이 가능':'Playable now','결말 다섯 가지':'Five endings','시작하기':'Start','영상판 보기':'Watch the video version',
+  '마왕님의 묘생':"The Demon King's Cat Life",'10화 완결':'10 episodes, complete','판타지 코미디':'Fantasy comedy','인스타툰':'Instagram comic',
+  '마계 서열 1위 대마왕이 눈을 떠 보니 작고 하얀 고양이. 인간을 지배하러 왔는데, 어쩐지 집사의 손길이 기분 좋다.':"The No. 1 demon king of the underworld wakes up as a small white kitten. He came to rule humankind, yet his human's touch feels strangely nice.",
+  '지금 볼 수 있음':'Read now','화당 8컷':'8 panels per episode','1화 보기':'Read episode 1','회차 목록':'Episode list',
+  '평점1점 몽이':'Mongi, Rated One Star','일상 판타지':'Everyday fantasy',
+  '모두가 5점짜리 미소를 짓는 평점 사회. 오늘 몽이의 평점은 1.2점이다.':'In a society where everyone wears a five-star smile, Mongi’s rating today is 1.2.',
+  '아홉 번째 숨':'The Ninth Breath','2D 애니':'2D animation','동양 판타지 무협':'Eastern fantasy martial arts','학원 성장':'Academy coming-of-age',
+  '숨이 줄줄 새는 체질의 산골 소년이 천 개의 계단을 기어 올라와, 아무도 닿지 못한 아홉 번째 숨을 꿈꾼다.':'A mountain boy whose breath leaks away climbs a thousand steps and dreams of the ninth breath no one has ever reached.',
+  '유튜브 공개 준비 중':'Coming soon on YouTube','시즌 1':'Season 1','10화':'10 episodes','유튜브 채널로':'Go to YouTube channel',
+  '잿빛 맹세':'Oath of Ash','중세 다크 판타지':'Medieval dark fantasy','복수':'Revenge','로맨스':'Romance','성인 대상':'Adults only',
+  '반역자의 아들로 낙인찍힌 청년이 아버지를 모함한 공작을 무너뜨리려다, 그 공작이 숨겨 온 여인을 사랑하게 된다.':'Branded the son of a traitor, a young man sets out to bring down the duke who framed his father, and falls for the woman the duke has kept hidden.',
+  '새 작품':'New','준비 중인 작품':'In the works','기억추출자':'Memory Extractor',
+  '지금 만들고 있는 새 이야기입니다. 공개 소식은 유튜브 채널에서 먼저 알려 드릴게요.':'A new story we are making now. We will announce it on our YouTube channel first.',
+  '제작 준비 중':'In pre-production','곧 공개':'Coming soon',
+  '지식 채널':'Knowledge channel','Why · 익숙한 것의 숨은 이유':'Why · The hidden reasons behind familiar things',
+  '하늘은 왜 파랄까, 양파는 왜 눈물이 날까. 늘 보던 것에 숨은 이유를 하나씩 풀어 드립니다.':'Why is the sky blue? Why do onions make you cry? We explain the hidden reasons behind everyday things, one at a time.',
+  '전체 영상':'All videos','쇼츠':'Shorts','영어':'English','한국어':'Korean',
+  '19세 이상 시청 작품입니다':'For viewers 19 and over',
+  '「잿빛 맹세」는 성인을 대상으로 한 다크 판타지로, 폭력과 성적 암시가 나옵니다. 계속하면 유튜브로 이동합니다.':'Oath of Ash is a dark fantasy for adults, with violence and sexual innuendo. Continuing takes you to YouTube.',
+  '돌아가기':'Go back','19세 이상입니다':'I am 19 or older','작품 소개':'About',
+  '나루에서 옥례가 이서에게 노를 건네는 장면':'Okrye hands the oar to Iseo at the ferry landing',
+  '불꽃을 뒤로하고 화난 얼굴을 한 하얀 아기 고양이':'An angry white kitten in front of flames',
+  '비 오는 처마 밑에서 아기 고양이와 함께 웃는 하얀 곰 몽이':'Mongi, a white bear, smiling with a kitten under the eaves in the rain',
+  '천 개의 돌계단 앞에 선 소년 지우의 뒷모습':'The boy Jiwoo, seen from behind, before a thousand stone steps',
+  '해 질 녘 호숫가 언덕에 나란히 앉은 아버지와 아들':'A father and son sitting side by side on a lakeside hill at sunset',
+  '검은 옷을 입은 여성 주인공의 여러 각도 얼굴':'The heroine in black, seen from several angles'
+};
+const H=/[가-힣]/;
+function tr(s){
+  if(LANG!=='en'||!s||!H.test(s))return s;
+  const k=s.trim();
+  if(EN[k]!=null)return s.replace(k,EN[k]);
+  if(k.startsWith('· '))return s.replace(k,'· '+tr(k.slice(2)));
+  let m;
+  if((m=/^시즌 (\d)[을를] 읽던 중이에요$/.exec(k)))return 'You were reading Season '+m[1];
+  if((m=/^(\d+)화 이어 보기$/.exec(k)))return 'Continue from episode '+m[1];
+  if(k.includes(' · '))return s.replace(k,k.split(' · ').map(p=>EN[p]??p).join(' · '));
+  return s;
+}
+function translate(root){
+  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;
+  while((n=w.nextNode()))if(H.test(n.nodeValue))n.nodeValue=tr(n.nodeValue);
+  root.querySelectorAll('[alt],[aria-label],[title]').forEach(el=>{for(const a of ['alt','aria-label','title'])if(el.hasAttribute(a)&&H.test(el.getAttribute(a)))el.setAttribute(a,tr(el.getAttribute(a)));});
+}
+const langBtn=document.getElementById('lang');
+if(LANG==='en'){
+  document.documentElement.lang='en';document.title='BK_CORP · Choose a story';
+  translate(document.body);
+  langBtn.textContent='한국어';langBtn.setAttribute('aria-label','한국어로 보기');
+  // 영어로 보면 웹툰은 그림 속 글자가 한국어라고 알려 준다
+  document.querySelectorAll('[data-kind="webtoon"] .meta').forEach(p=>p.append(' · Korean only'));
+}
+langBtn.addEventListener('click',()=>{try{localStorage.setItem('hojeoge-lang',LANG==='en'?'ko':'en');}catch(e){}location.reload();});
 </script>
 </body>
 </html>
