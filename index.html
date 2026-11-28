@@ -90,7 +90,7 @@ footer a{color:var(--muted)}
 
 <section class="intro">
   <h1>어떤 이야기를 시작할까요?</h1>
-  <p>직접 고르며 읽는 인터랙티브 만화와, 회차로 이어지는 영상 시리즈가 있습니다. 작품을 눌러 바로 시작하세요.</p>
+  <p>직접 고르며 읽는 인터랙티브 만화, 가볍게 넘겨 보는 웹툰, 회차로 이어지는 영상 시리즈가 있습니다. 작품을 눌러 바로 시작하세요.</p>
   <div class="resume" id="resume" hidden>
     <img src="img/hojeoge.webp" alt="" width="64" height="40">
     <p><strong>호적에 없는 봄</strong><small id="resume-where">읽던 곳이 남아 있어요</small></p>
@@ -101,6 +101,7 @@ footer a{color:var(--muted)}
 <div class="filters" role="group" aria-label="작품 종류">
   <button type="button" data-filter="all" aria-pressed="true">전체</button>
   <button type="button" data-filter="interactive" aria-pressed="false">인터랙티브</button>
+  <button type="button" data-filter="webtoon" aria-pressed="false">웹툰</button>
   <button type="button" data-filter="video" aria-pressed="false">영상 시리즈</button>
 </div>
 
@@ -113,6 +114,28 @@ footer a{color:var(--muted)}
       <p class="logline">큰물 뒤 호적에서 지워진 이서가, 죽었다고 기록된 아이를 만난다. 누구를 믿고 어떤 기록을 내밀지 고를 때마다 신분과 결말이 바뀐다.</p>
       <p class="meta"><span class="status live">지금 플레이 가능</span> · 결말 다섯 가지</p>
       <div class="actions"><a class="btn" id="hojeoge-start" href="/hojeoge-season-1/">시작하기</a><a class="btn ghost" href="https://www.youtube.com/@pbk0123/search?query=%ED%98%B8%EC%A0%81%EC%97%90%20%EC%97%86%EB%8A%94%20%EB%B4%84" rel="noopener">영상판 보기</a></div>
+    </div>
+  </article>
+
+  <article class="card" data-kind="webtoon">
+    <div class="thumb"><img src="img/toon-mawang.webp" alt="불꽃을 뒤로하고 화난 얼굴을 한 하얀 아기 고양이" width="960" height="540" loading="lazy"><div class="tags"><span class="tag play">웹툰</span><span class="tag">10화 완결</span></div></div>
+    <div class="body">
+      <p class="genre">판타지 코미디 · 인스타툰</p>
+      <h2>마왕님의 묘생</h2>
+      <p class="logline">마계 서열 1위 대마왕이 눈을 떠 보니 작고 하얀 고양이. 인간을 지배하러 왔는데, 어쩐지 집사의 손길이 기분 좋다.</p>
+      <p class="meta"><span class="status live">지금 볼 수 있음</span> · 화당 8컷</p>
+      <div class="actions"><a class="btn" data-toon="mawang" href="/toon/?s=mawang&amp;ep=1">1화 보기</a><a class="btn ghost" href="/toon/?s=mawang">회차 목록</a></div>
+    </div>
+  </article>
+
+  <article class="card" data-kind="webtoon">
+    <div class="thumb"><img src="img/toon-mong.webp" alt="비 오는 처마 밑에서 아기 고양이와 함께 웃는 하얀 곰 몽이" width="960" height="540" loading="lazy"><div class="tags"><span class="tag play">웹툰</span><span class="tag">10화 완결</span></div></div>
+    <div class="body">
+      <p class="genre">일상 판타지 · 인스타툰</p>
+      <h2>평점1점 몽이</h2>
+      <p class="logline">모두가 5점짜리 미소를 짓는 평점 사회. 오늘 몽이의 평점은 1.2점이다.</p>
+      <p class="meta"><span class="status live">지금 볼 수 있음</span> · 화당 8컷</p>
+      <div class="actions"><a class="btn" data-toon="mong" href="/toon/?s=mong&amp;ep=1">1화 보기</a><a class="btn ghost" href="/toon/?s=mong">회차 목록</a></div>
     </div>
   </article>
 
@@ -181,6 +204,11 @@ try{
     document.getElementById('hojeoge-start').textContent='이어 읽기';
   }
 }catch(e){}
+
+// 웹툰: 보던 회차가 있으면 '이어 보기'
+document.querySelectorAll('[data-toon]').forEach(a=>{
+  try{const st=JSON.parse(localStorage.getItem('bk-toon-'+a.dataset.toon))||{};if(st.last){a.href='/toon/?s='+a.dataset.toon+'&ep='+st.last;a.textContent=st.last+'화 이어 보기';}}catch(e){}
+});
 
 // 19세 이상 작품은 한 번 확인하고 이동한다
 const dlg=document.getElementById('adult'),go=document.getElementById('adult-go');

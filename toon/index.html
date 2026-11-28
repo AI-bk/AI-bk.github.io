@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#121414">
+<title>웹툰 · BK_CORP</title>
+<meta name="google-adsense-account" content="ca-pub-4726335366577506">
+<style>
+:root{--bg:#121414;--panel:#1b1e1d;--ink:#f1ece0;--muted:#a9a596;--line:#323836;--accent:#f0d28c;--accent-ink:#1a1710;--radius:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.bar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 16px;background:rgba(18,20,20,.92);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+.bar a{text-decoration:none;color:var(--muted);font-size:.92rem}
+.bar a:hover{color:var(--ink)}
+.bar strong{flex:1;text-align:center;font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px}
+/* 회차 목록 */
+.head{display:flex;gap:16px;align-items:flex-end;padding:24px 0 8px}
+.head img{width:120px;height:120px;border-radius:12px;object-fit:cover;flex:none;border:1px solid var(--line)}
+.head h1{margin:0 0 4px;font-size:1.5rem;line-height:1.25}
+.head p{margin:0;color:var(--muted);font-size:.92rem}
+.start{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 8px}
+.btn{font:inherit;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 16px;border-radius:9px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:700;text-decoration:none;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent);font-weight:400}
+.btn[aria-disabled="true"]{border-color:var(--line);background:transparent;color:var(--muted);pointer-events:none;font-weight:400}
+.eps{list-style:none;margin:12px 0 40px;padding:0;display:grid;gap:8px}
+.eps a{display:flex;align-items:center;gap:12px;padding:8px;border:1px solid var(--line);border-radius:12px;background:var(--panel);text-decoration:none}
+.eps a:hover{border-color:#4a524f}
+.eps img{width:64px;height:64px;border-radius:8px;object-fit:cover;flex:none}
+.eps span{flex:1}
+.eps small{color:var(--muted)}
+.eps .read small{color:var(--accent)}
+/* 보기 */
+.cuts{max-width:680px;margin:0 auto;padding:0}
+.cuts img{display:block;width:100%;height:auto;aspect-ratio:1/1;background:#0c0d0d}
+.nav{display:flex;gap:8px;justify-content:space-between;align-items:center;max-width:680px;margin:0 auto;padding:20px 16px 48px}
+.nav .btn{flex:1}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header class="bar"><a href="/" aria-label="작품 선택으로">← 작품</a><strong id="title">웹툰</strong><a id="listlink" href="#" hidden>목록</a></header>
+
+<section id="list" class="wrap" hidden>
+  <div class="head"><img id="cover" alt="" width="120" height="120"><div><h1 id="name"></h1><p id="desc"></p></div></div>
+  <div class="start"><a class="btn" id="first" href="#">1화부터 보기</a><a class="btn ghost" id="resume" href="#" hidden>이어 보기</a></div>
+  <ol class="eps" id="eps"></ol>
+</section>
+
+<section id="view" hidden>
+  <div class="cuts" id="cuts"></div>
+  <nav class="nav" aria-label="회차 이동"><a class="btn ghost" id="prev" href="#">← 이전 화</a><a class="btn ghost" id="toList" href="#">목록</a><a class="btn" id="next" href="#">다음 화 →</a></nav>
+</section>
+
+<script>
+// 시리즈 목록. 그림은 toon/<id>/<두 자리 회차>/<컷>.webp
+const SERIES={
+  mawang:{name:'마왕님의 묘생',desc:'마계 서열 1위 대마왕이 눈을 떠 보니 작고 하얀 고양이가 되어 있었다. 인간을 지배하러 왔는데, 어쩐지 집사의 손길이 기분 좋다.',eps:10,cuts:8},
+  mong:{name:'평점1점 몽이',desc:'모두가 5점짜리 미소를 짓는 평점 사회. 오늘 몽이의 평점은 1.2점이다.',eps:10,cuts:8}
+};
+const q=new URLSearchParams(location.search),id=q.get('s'),s=SERIES[id];
+const ep=Math.max(0,Math.min(s?s.eps:0,parseInt(q.get('ep'),10)||0));
+const pad=n=>String(n).padStart(2,'0');
+const src=(n,c)=>id+'/'+pad(n)+'/'+c+'.webp';
+const url=n=>'?s='+id+(n?'&ep='+n:'');
+const key='bk-toon-'+id;
+const read=()=>{try{return JSON.parse(localStorage.getItem(key))||{};}catch(e){return {};}};
+const save=v=>{try{localStorage.setItem(key,JSON.stringify(v));}catch(e){}};
+if(!s){location.replace('/');}
+else if(!ep){
+  document.title=s.name+' · 웹툰 · BK_CORP';
+  document.getElementById('title').textContent=s.name;
+  document.getElementById('name').textContent=s.name;
+  document.getElementById('desc').textContent=s.desc+' · 전 '+s.eps+'화 완결';
+  const cover=document.getElementById('cover');cover.src=src(1,1);cover.alt=s.name+' 1화 첫 컷';
+  document.getElementById('first').href=url(1);
+  const st=read();
+  if(st.last){const r=document.getElementById('resume');r.hidden=false;r.href=url(st.last);r.textContent=st.last+'화 이어 보기';}
+  const ol=document.getElementById('eps');
+  for(let n=1;n<=s.eps;n++){
+    const li=document.createElement('li'),a=document.createElement('a'),img=document.createElement('img'),t=document.createElement('span'),sm=document.createElement('small');
+    a.href=url(n);img.src=src(n,1);img.alt='';img.loading='lazy';img.width=64;img.height=64;
+    t.textContent=n+'화'+(n===s.eps?' · 완결':'');
+    const seen=(st.seen||[]).includes(n);sm.textContent=seen?'봤어요':'';if(seen)a.className='read';
+    a.append(img,t,sm);li.append(a);ol.append(li);
+  }
+  document.getElementById('list').hidden=false;
+}else{
+  document.title=s.name+' '+ep+'화 · BK_CORP';
+  document.getElementById('title').textContent=s.name+' · '+ep+'화';
+  const ll=document.getElementById('listlink');ll.hidden=false;ll.href=url(0);
+  const box=document.getElementById('cuts');
+  for(let c=1;c<=s.cuts;c++){const img=document.createElement('img');img.src=src(ep,c);img.alt=s.name+' '+ep+'화 '+c+'번째 컷';img.width=900;img.height=900;if(c>2)img.loading='lazy';box.append(img);}
+  const prev=document.getElementById('prev'),next=document.getElementById('next');
+  if(ep>1)prev.href=url(ep-1);else{prev.setAttribute('aria-disabled','true');prev.removeAttribute('href');}
+  if(ep<s.eps)next.href=url(ep+1);else{next.textContent='완결 · 목록으로';next.href=url(0);}
+  document.getElementById('toList').href=url(0);
+  const st=read();st.last=ep;st.seen=[...new Set([...(st.seen||[]),ep])];save(st);
+  document.getElementById('view').hidden=false;
+  document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&ep<s.eps)location.href=url(ep+1);if(e.key==='ArrowLeft'&&ep>1)location.href=url(ep-1);});
+}
+</script>
+</body>
+</html>
